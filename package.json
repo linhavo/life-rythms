@@ -1,0 +1,37 @@
+{
+  "name": "life-rythms",
+  "version": "1.0.0",
+  "description": "A calm, low-pressure rhythm tracker. Not a to-do list, not a deadline manager — a way to keep the recurring things in your life from quietly slipping away.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linhavo/life-rythms.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/linhavo/life-rythms/issues"
+  },
+  "homepage": "https://github.com/linhavo/life-rythms#readme",
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.2.1",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "tailwindcss": "^4.2.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.0",
+    "workbox-window": "^7.4.0"
+  },
+  "dependencies": {
+    "vite-plugin-pwa": "^1.2.0"
+  }
+}

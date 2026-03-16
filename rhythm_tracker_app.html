@@ -1,0 +1,681 @@
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  #app {
+    background: #111;
+    min-height: 600px;
+    padding: 16px;
+    border-radius: var(--border-radius-lg);
+    max-width: 390px;
+    margin: 0 auto;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 0 4px;
+  }
+
+  .top-bar h1 {
+    font-size: 20px;
+    font-weight: 500;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #aaa;
+    font-size: 20px;
+    padding: 4px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s;
+  }
+
+  .icon-btn:hover {
+    color: #fff;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .filter-pill {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid #333;
+    background: none;
+    color: #888;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-pill.active {
+    background: #333;
+    color: #fff;
+    border-color: #444;
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    height: 80px;
+    cursor: pointer;
+    user-select: none;
+    touch-action: pan-y;
+  }
+
+  .card-bg {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+  }
+
+  .card-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    border-radius: 14px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .card-drag-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    border-radius: 14px;
+    opacity: 0.4;
+    transition: width 0.05s;
+    pointer-events: none;
+  }
+
+  .card-content {
+    position: relative;
+    z-index: 2;
+    padding: 14px 18px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .card-name {
+    font-size: 18px;
+    font-weight: 500;
+    color: #1a1a1a;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+  }
+
+  .card-sub {
+    font-size: 13px;
+    color: rgba(0, 0, 0, 0.5);
+    margin-top: 3px;
+  }
+
+  .card.danger .card-name {
+    color: #1a1a1a;
+  }
+
+  .add-btn {
+    margin-top: 16px;
+    width: 100%;
+    height: 56px;
+    border-radius: 14px;
+    border: 1.5px dashed #333;
+    background: none;
+    color: #555;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-sans);
+  }
+
+  .add-btn:hover {
+    border-color: #555;
+    color: #888;
+  }
+
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: var(--border-radius-lg);
+    display: flex;
+    align-items: flex-end;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: #1e1e1e;
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px 32px;
+    width: 100%;
+    transform: translateY(20px);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .modal-overlay.open .modal {
+    transform: translateY(0);
+  }
+
+  .modal h2 {
+    font-size: 17px;
+    font-weight: 500;
+    color: #fff;
+    margin-bottom: 20px;
+  }
+
+  .modal label {
+    font-size: 12px;
+    color: #666;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .modal input,
+  .modal select {
+    width: 100%;
+    background: #2a2a2a;
+    border: 1px solid #333;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 15px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-family: var(--font-sans);
+    outline: none;
+  }
+
+  .modal input:focus,
+  .modal select:focus {
+    border-color: #555;
+  }
+
+  .modal select option {
+    background: #2a2a2a;
+  }
+
+  .modal-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .modal-row>div {
+    flex: 1;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .btn-cancel {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #333;
+    background: none;
+    color: #888;
+    font-size: 15px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+
+  .btn-save {
+    flex: 2;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    background: #E87E1A;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+
+  .btn-done {
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+    border: none;
+    background: #E87E1A;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    margin-bottom: 10px;
+  }
+
+  .btn-delete {
+    width: 100%;
+    padding: 11px;
+    border-radius: 12px;
+    border: 1px solid #3a2020;
+    background: none;
+    color: #c44;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    margin-top: 4px;
+  }
+
+  .drag-hint {
+    text-align: center;
+    font-size: 11px;
+    color: #444;
+    margin-bottom: 14px;
+    letter-spacing: 0.3px;
+  }
+
+  .undo-toast {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: #2a2a2a;
+    color: #fff;
+    border: 1px solid #444;
+    border-radius: 20px;
+    padding: 8px 18px;
+    font-size: 13px;
+    z-index: 20;
+    white-space: nowrap;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .undo-toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .undo-btn {
+    background: none;
+    border: none;
+    color: #E87E1A;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0;
+    font-family: var(--font-sans);
+    font-weight: 500;
+  }
+</style>
+
+<div id="app" style="position:relative;">
+  <div class="top-bar">
+    <h1>Rhythms</h1>
+    <button class="icon-btn" id="menuBtn" title="Filter by section">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect x="2" y="5" width="16" height="1.5" rx="0.75" fill="currentColor" />
+        <rect x="2" y="9.25" width="12" height="1.5" rx="0.75" fill="currentColor" />
+        <rect x="2" y="13.5" width="8" height="1.5" rx="0.75" fill="currentColor" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="filter-bar" id="filterBar"></div>
+  <div class="cards" id="cardList"></div>
+  <button class="add-btn" id="addBtn">+ add rhythm</button>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div class="undo-toast" id="undoToast">
+    <span id="undoText">Refilled</span>
+    <button class="undo-btn" id="undoBtn">Undo</button>
+  </div>
+</div>
+
+<script>
+  const COLORS = [
+    { fill: '#E87E1A', empty: '#7A3E08', name: 'orange' },
+    { fill: '#2AA876', empty: '#0F4D35', name: 'teal' },
+    { fill: '#4A90D9', empty: '#1A3F6F', name: 'blue' },
+    { fill: '#C45FA0', empty: '#5A1F48', name: 'pink' },
+    { fill: '#8B6FD4', empty: '#3D2A7A', name: 'purple' },
+  ];
+
+  const SECTIONS = ['Personal', 'Health', 'Home', 'Work', 'Family'];
+
+  let items = [
+    { id: 1, name: 'Zavolat babičce', rhythmDays: 180, lastDone: Date.now() - 177 * 86400000, dangerDays: 14, color: 0, section: 'Family' },
+    { id: 2, name: 'Jet na výlet', rhythmDays: 30, lastDone: Date.now() - 25 * 86400000, dangerDays: 5, color: 1, section: 'Personal' },
+    { id: 3, name: 'Spočítat finance', rhythmDays: 30, lastDone: Date.now() - 16 * 86400000, dangerDays: 7, color: 0, section: 'Work' },
+    { id: 4, name: 'Cvičit', rhythmDays: 7, lastDone: Date.now() - 5 * 86400000, dangerDays: 2, color: 2, section: 'Health' },
+    { id: 5, name: 'STK', rhythmDays: 730, lastDone: Date.now() - 36 * 86400000, dangerDays: 30, color: 3, section: 'Home' },
+    { id: 6, name: 'Zalít kytky', rhythmDays: 7, lastDone: Date.now(), dangerDays: 1, color: 1, section: 'Home' },
+  ];
+  let nextId = 7;
+  let activeFilter = null;
+  let modalMode = null;
+  let editingId = null;
+  let undoTimer = null;
+  let lastRefill = null;
+
+  function getPct(item) {
+    const elapsed = (Date.now() - item.lastDone) / 86400000;
+    return Math.max(0, Math.min(1, 1 - elapsed / item.rhythmDays));
+  }
+
+  function getTimeLeft(item) {
+    const daysLeft = item.rhythmDays - (Date.now() - item.lastDone) / 86400000;
+    if (daysLeft <= 0) return 'ready';
+    if (daysLeft < 1) return 'today';
+    if (daysLeft < 2) return '1 day left';
+    if (daysLeft < 14) return `${Math.round(daysLeft)} days left`;
+    if (daysLeft < 60) return `${Math.round(daysLeft / 7)} weeks left`;
+    if (daysLeft < 400) return `${(daysLeft / 30).toFixed(1)} months left`;
+    return `${(daysLeft / 365).toFixed(1)} years left`;
+  }
+
+  function isDanger(item) {
+    const daysLeft = item.rhythmDays - (Date.now() - item.lastDone) / 86400000;
+    return daysLeft <= item.dangerDays;
+  }
+
+  function getSorted() {
+    let list = activeFilter ? items.filter(i => i.section === activeFilter) : [...items];
+    return list.sort((a, b) => getPct(a) - getPct(b));
+  }
+
+  function renderFilters() {
+    const used = [...new Set(items.map(i => i.section).filter(Boolean))];
+    const bar = document.getElementById('filterBar');
+    bar.innerHTML = '';
+    if (!used.length) return;
+    const all = document.createElement('button');
+    all.className = 'filter-pill' + (!activeFilter ? ' active' : '');
+    all.textContent = 'all';
+    all.onclick = () => { activeFilter = null; render(); };
+    bar.appendChild(all);
+    used.forEach(s => {
+      const p = document.createElement('button');
+      p.className = 'filter-pill' + (activeFilter === s ? ' active' : '');
+      p.textContent = s.toLowerCase();
+      p.onclick = () => { activeFilter = s; render(); };
+      bar.appendChild(p);
+    });
+  }
+
+  function renderCards() {
+    const list = document.getElementById('cardList');
+    list.innerHTML = '';
+    getSorted().forEach(item => {
+      const pct = getPct(item);
+      const col = COLORS[item.color % COLORS.length];
+      const danger = isDanger(item);
+      const fillColor = danger ? '#C0392B' : col.fill;
+      const emptyColor = danger ? '#5A1010' : col.empty;
+
+      const card = document.createElement('div');
+      card.className = 'card' + (danger ? ' danger' : '');
+      card.dataset.id = item.id;
+
+      card.innerHTML = `
+      <div class="card-bg" style="background:${emptyColor};"></div>
+      <div class="card-fill" style="width:${pct * 100}%;background:${fillColor};"></div>
+      <div class="card-drag-fill" style="width:0%;background:${fillColor};"></div>
+      <div class="card-content">
+        <div class="card-name">${item.name}</div>
+        <div class="card-sub">${getTimeLeft(item)}</div>
+      </div>
+    `;
+
+      let dragStartX = null;
+      let dragging = false;
+      let currentDragPct = 0;
+
+      card.addEventListener('mousedown', e => {
+        dragStartX = e.clientX;
+        dragging = false;
+      });
+      card.addEventListener('mousemove', e => {
+        if (dragStartX === null) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 8) dragging = true;
+        if (dragging && dx > 0) {
+          const w = card.offsetWidth;
+          currentDragPct = Math.min(1, (pct * w + dx) / w);
+          card.querySelector('.card-drag-fill').style.width = (currentDragPct * 100) + '%';
+        }
+      });
+      card.addEventListener('mouseup', e => {
+        if (dragging && currentDragPct > 0.85) {
+          doRefill(item.id);
+        } else if (!dragging) {
+          openDetail(item.id);
+        }
+        dragStartX = null;
+        dragging = false;
+        card.querySelector('.card-drag-fill').style.width = '0%';
+      });
+      card.addEventListener('mouseleave', () => {
+        dragStartX = null;
+        dragging = false;
+        if (card.querySelector('.card-drag-fill')) card.querySelector('.card-drag-fill').style.width = '0%';
+      });
+
+      let touchStartX = null;
+      card.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; dragging = false; }, { passive: true });
+      card.addEventListener('touchmove', e => {
+        if (touchStartX === null) return;
+        const dx = e.touches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 8) dragging = true;
+        if (dragging && dx > 0) {
+          const w = card.offsetWidth;
+          currentDragPct = Math.min(1, (pct * w + dx) / w);
+          card.querySelector('.card-drag-fill').style.width = (currentDragPct * 100) + '%';
+        }
+      }, { passive: true });
+      card.addEventListener('touchend', e => {
+        if (dragging && currentDragPct > 0.85) doRefill(item.id);
+        else if (!dragging) openDetail(item.id);
+        touchStartX = null; dragging = false;
+        if (card.querySelector('.card-drag-fill')) card.querySelector('.card-drag-fill').style.width = '0%';
+      });
+
+      list.appendChild(card);
+    });
+  }
+
+  function render() {
+    renderFilters();
+    renderCards();
+  }
+
+  function doRefill(id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    lastRefill = { id, prevTime: item.lastDone };
+    item.lastDone = Date.now();
+    render();
+    showUndo(`"${item.name}" refilled`);
+  }
+
+  function showUndo(msg) {
+    const toast = document.getElementById('undoToast');
+    document.getElementById('undoText').textContent = msg;
+    toast.classList.add('show');
+    if (undoTimer) clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { toast.classList.remove('show'); lastRefill = null; }, 5000);
+  }
+
+  document.getElementById('undoBtn').onclick = () => {
+    if (!lastRefill) return;
+    const item = items.find(i => i.id === lastRefill.id);
+    if (item) { item.lastDone = lastRefill.prevTime; render(); }
+    document.getElementById('undoToast').classList.remove('show');
+    lastRefill = null;
+  };
+
+  function openDetail(id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    editingId = id;
+    modalMode = 'detail';
+    const col = COLORS[item.color % COLORS.length];
+    document.getElementById('modalContent').innerHTML = `
+    <h2>${item.name}</h2>
+    <div class="drag-hint">drag the card right to refill</div>
+    <button class="btn-done" id="doneBtn">mark as done now</button>
+    <button class="btn-cancel" id="editItemBtn" style="width:100%;margin-bottom:8px;">edit rhythm</button>
+    <button class="btn-delete" id="deleteBtn">delete</button>
+  `;
+    document.getElementById('doneBtn').onclick = () => { doRefill(id); closeModal(); };
+    document.getElementById('editItemBtn').onclick = () => openEdit(id);
+    document.getElementById('deleteBtn').onclick = () => {
+      items = items.filter(i => i.id !== id);
+      render(); closeModal();
+    };
+    openModal();
+  }
+
+  function openEdit(id) {
+    const item = items.find(i => i.id === id);
+    editingId = id;
+    modalMode = 'edit';
+    const colorOpts = COLORS.map((c, i) => `<option value="${i}" ${item.color === i ? 'selected' : ''}>${c.name}</option>`).join('');
+    const sectionOpts = ['', ...SECTIONS].map(s => `<option value="${s}" ${item.section === s ? 'selected' : ''}>${s || 'none'}</option>`).join('');
+    document.getElementById('modalContent').innerHTML = `
+    <h2>edit rhythm</h2>
+    <label>name</label>
+    <input id="eName" value="${item.name}" />
+    <div class="modal-row">
+      <div><label>every (days)</label><input id="eRhythm" type="number" min="1" value="${item.rhythmDays}" /></div>
+      <div><label>danger zone (days)</label><input id="eDanger" type="number" min="0" value="${item.dangerDays}" /></div>
+    </div>
+    <div class="modal-row">
+      <div><label>color</label><select id="eColor">${colorOpts}</select></div>
+      <div><label>section</label><select id="eSection">${sectionOpts}</select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="cancelEdit">cancel</button>
+      <button class="btn-save" id="saveEdit">save</button>
+    </div>
+  `;
+    document.getElementById('cancelEdit').onclick = closeModal;
+    document.getElementById('saveEdit').onclick = () => {
+      item.name = document.getElementById('eName').value || item.name;
+      item.rhythmDays = parseInt(document.getElementById('eRhythm').value) || item.rhythmDays;
+      item.dangerDays = parseInt(document.getElementById('eDanger').value) || 0;
+      item.color = parseInt(document.getElementById('eColor').value);
+      item.section = document.getElementById('eSection').value;
+      render(); closeModal();
+    };
+    openModal();
+  }
+
+  document.getElementById('addBtn').onclick = () => {
+    modalMode = 'add';
+    const colorOpts = COLORS.map((c, i) => `<option value="${i}">${c.name}</option>`).join('');
+    const sectionOpts = ['', ...SECTIONS].map(s => `<option value="${s}">${s || 'none'}</option>`).join('');
+    document.getElementById('modalContent').innerHTML = `
+    <h2>new rhythm</h2>
+    <label>name</label>
+    <input id="aName" placeholder="e.g. call grandma" />
+    <div class="modal-row">
+      <div><label>every (days)</label><input id="aRhythm" type="number" min="1" value="7" /></div>
+      <div><label>danger zone (days)</label><input id="aDanger" type="number" min="0" value="1" /></div>
+    </div>
+    <div class="modal-row">
+      <div><label>color</label><select id="aColor">${colorOpts}</select></div>
+      <div><label>section</label><select id="aSection">${sectionOpts}</select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="cancelAdd">cancel</button>
+      <button class="btn-save" id="saveAdd">add</button>
+    </div>
+  `;
+    document.getElementById('cancelAdd').onclick = closeModal;
+    document.getElementById('saveAdd').onclick = () => {
+      const name = document.getElementById('aName').value.trim();
+      if (!name) return;
+      items.push({
+        id: nextId++,
+        name,
+        rhythmDays: parseInt(document.getElementById('aRhythm').value) || 7,
+        dangerDays: parseInt(document.getElementById('aDanger').value) || 0,
+        color: parseInt(document.getElementById('aColor').value),
+        section: document.getElementById('aSection').value,
+        lastDone: Date.now(),
+      });
+      render(); closeModal();
+    };
+    openModal();
+  };
+
+  function openModal() {
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  });
+
+  document.getElementById('menuBtn').onclick = () => {
+    const used = [...new Set(items.map(i => i.section).filter(Boolean))];
+    if (!used.length) return;
+    document.getElementById('modalContent').innerHTML = `
+    <h2>sections</h2>
+    ${['All', ...used].map(s => `
+      <button class="btn-cancel" style="width:100%;margin-bottom:8px;color:${activeFilter === s || (!activeFilter && s === 'All') ? '#E87E1A' : '#888'};" data-section="${s}">${s.toLowerCase()}</button>
+    `).join('')}
+  `;
+    document.querySelectorAll('[data-section]').forEach(btn => {
+      btn.onclick = () => {
+        activeFilter = btn.dataset.section === 'All' ? null : btn.dataset.section;
+        render(); closeModal();
+      };
+    });
+    openModal();
+  };
+
+  render();
+  setInterval(render, 60000);
+</script>
